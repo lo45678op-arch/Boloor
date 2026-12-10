@@ -13,10 +13,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Apply fixed Kotlin files
+      - name: Unzip Boloor project
         run: |
-          cp -f OutputPublisher.kt app/src/main/java/com/boloor/compressor/data/OutputPublisher.kt
-          cp -f CompressorViewModel.kt app/src/main/java/com/boloor/compressor/ui/CompressorViewModel.kt
+          rm -rf boloor_build
+          mkdir -p boloor_build
+          ZIP_FILE="$(ls Boloor-Android-fixed*.zip | head -n 1)"
+          unzip -o "$ZIP_FILE" -d boloor_build
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -30,10 +32,11 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build Debug APK
+        working-directory: boloor_build
         run: gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Boloor-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: boloor_build/app/build/outputs/apk/debug/*.apk
